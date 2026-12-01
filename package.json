@@ -1,0 +1,9 @@
+{
+  "name": "tracking-project",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PM Dashboard (Google Apps Script + Sheets + Alpine.js + Chart.js + Frappe Gantt + Day.js)",
+  "scripts": {
+    "test": "node tests/logic.test.js && node tests/core.test.js"
+  }
+}

@@ -44,10 +44,10 @@ const sandbox = {
   SpreadsheetApp: { getActive: () => ({ getSheetByName: (n) => (tabs[n] ? sheet(tabs[n]) : null) }) },
   Session: { getActiveUser: () => ({ getEmail: () => 'pm@x.com' }) },
   Utilities: { formatDate: (dt) => String(dt) },
-  PropertiesService: {}, LockService: {}, ScriptApp: {}, UrlFetchApp: {}, MailApp: {}, LockService_: {}
+  PropertiesService: {}, LockService: {}, ScriptApp: {}, UrlFetchApp: {}, MailApp: {}
 };
 vm.createContext(sandbox);
-['Setup.gs', 'Util.gs', 'Logic.gs'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps-script', f), 'utf8'), sandbox, { filename: f }));
+['Setup.gs', 'Util.gs', 'Logic.gs', 'Ai.gs'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps-script', f), 'utf8'), sandbox, { filename: f }));
 
 const out = vm.runInContext('getDashboardData()', sandbox);
 let fail = 0;
@@ -56,19 +56,25 @@ const eq = (name, got, want) => {
   if (!ok) fail++;
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  got=' + JSON.stringify(got) + ' want=' + JSON.stringify(want)));
 };
+const proj = (n) => out.projects.find((p) => p.name === n);
+const person = (n) => out.people.find((p) => p.name === n);
 
 eq('จำนวนโปรเจ็ค', out.stats.projects, 2);
 eq('Task เลยกำหนด (Login API)', out.stats.late, 1);
-eq('Mobile = At Risk (มี task เลยกำหนด/Blocked)', out.PROJ.Mobile.lb, 'At Risk');
-eq('Admin ความคืบหน้า 50%', out.PROJ.Admin.pct, 50);
-eq('Top risk แรกคือ Login API (เลยกำหนด 2 วัน)', out.topRisks[0].n, 'Login API');
-eq('Blocked ถูกนับเป็นความเสี่ยง', out.topRisks.some((r) => r.n === 'Crash'), true);
-eq('QA ไม่อยู่ใน devs', Object.keys(out.devs), ['สมชาย', 'วิชัย']);
-eq('QA อยู่ใน qaTasks', Object.keys(out.qaTasks), ['นิดา']);
+eq('Mobile = At Risk (มี task เลยกำหนด/Blocked)', proj('Mobile').label, 'At Risk');
+eq('Admin ความคืบหน้า 50%', proj('Admin').pct, 50);
+eq('Top risk แรกคือ Login API (เลยกำหนด 2 วัน)', out.topRisks[0].name, 'Login API');
+eq('Blocked ถูกนับเป็นความเสี่ยง', out.topRisks.some((r) => r.name === 'Crash'), true);
+eq('QA ถูกทำเครื่องหมาย qa', out.people.filter((p) => p.qa).map((p) => p.name), ['นิดา']);
 eq('PM สะกิดได้', out.user.canNudge, true);
 eq('Delay rate > 0 (โหมด task)', out.stats.delayRate > 0, true);
 // Allocation: เวลาใช้ได้ = (160-8-8)*0.8 = 115.2 ; งานเปิดที่ due เดือนนี้หรือเลยกำหนด = 40+16+8 = 64 -> 56%
-eq('Allocation สมชาย = 56%', out.devs['สมชาย'].alloc, 56);
+eq('Allocation สมชาย = 56%', person('สมชาย').alloc, 56);
+eq('วันที่เป็นข้อความ YYYY-MM-DD', out.tasks[0].due, '2026-11-01');
+eq('task ส่งทั้งหมดแบบแบนราบ', out.tasks.length, 5);
+eq('เฟสมี progress', proj('Mobile').phases[0].progress > 0, true);
+eq('Fact ของ AI ไม่มีข้อมูลดิบ (มีแค่สรุป)', Object.keys(vm.runInContext('buildFacts_(getDashboardData())', sandbox)).sort(),
+  ['date', 'overdueTasks', 'overloadedPeople', 'projectCount', 'projects', 'timelineDelayRatePct', 'topRiskTasks']);
 try { JSON.stringify(out); eq('ส่งผ่าน google.script.run ได้ (JSON ได้)', true, true); } catch (e) { eq('JSON', false, true); }
 
 console.log(fail ? '\nล้มเหลว ' + fail + ' ข้อ' : '\nผ่านทุกข้อ');

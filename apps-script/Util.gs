@@ -58,6 +58,13 @@ function daysBetween_(a, b) {
 }
 
 /** รูปแบบวันที่แบบไทยสั้น เช่น "4 พ.ย." */
+/** วันที่เป็นข้อความ YYYY-MM-DD ('' ถ้าไม่มี) */
+function iso_(d) {
+  if (!d) return '';
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+
 function thShort_(d) {
   return d ? d.getDate() + ' ' + TH_MONTH[d.getMonth()] : '-';
 }

@@ -25,20 +25,19 @@ function refreshAiSummary() {
 
 /** ตัวเลขสรุปที่ส่งให้ AI (ไม่มีชื่อลูกค้า ไม่มีข้อมูลส่วนบุคคลนอกจากชื่อทีมงานที่จำเป็น) */
 function buildFacts_(d) {
-  var projects = Object.keys(d.PROJ).map(function (n) {
-    var p = d.PROJ[n];
-    return { name: n, status: p.lb, progressPct: p.pct, delayRatePct: p.dr };
+  var projects = d.projects.map(function (p) {
+    return { name: p.name, status: p.label, progressPct: p.pct, delayRatePct: p.delayRate };
   });
-  var overloaded = Object.keys(d.devs).filter(function (n) { return d.devs[n].alloc > 100; })
-    .map(function (n) { return { name: n, allocationPct: d.devs[n].alloc }; });
+  var overloaded = d.people.filter(function (p) { return !p.qa && p.alloc > 100; })
+    .map(function (p) { return { name: p.name, allocationPct: p.alloc }; });
   return {
-    date: d.todayText,
+    date: d.today,
     projectCount: d.stats.projects,
     overdueTasks: d.stats.late,
     timelineDelayRatePct: d.stats.delayRate,
     projects: projects,
     overloadedPeople: overloaded,
-    topRiskTasks: d.topRisks.map(function (r) { return { task: r.n, project: r.proj, owner: r.own, note: r.note }; })
+    topRiskTasks: d.topRisks.map(function (r) { return { task: r.name, project: r.project, owner: r.owner, note: r.note }; })
   };
 }
 

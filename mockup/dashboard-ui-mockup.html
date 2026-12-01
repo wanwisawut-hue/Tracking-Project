@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Dashboard</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#1a1d26; --panel2:#222634; --line:#2d3242;
+    --text:#e6e8ee; --muted:#9aa0ae; --accent:#5b8cff;
+    --green:#3ecf8e; --yellow:#f5c451; --red:#ff6b6b; --orange:#ff9f45;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+  body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px}
+  /* Sidebar */
+  .side{width:230px;background:var(--panel);border-right:1px solid var(--line);padding:18px 0;flex-shrink:0}
+  .brand{padding:0 20px 18px;font-size:16px;font-weight:700;color:#fff;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .brand span{color:var(--accent)}
+  .nav{list-style:none}
+  .nav li{padding:11px 20px;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:10px;border-left:3px solid transparent}
+  .nav li:hover{background:var(--panel2);color:var(--text)}
+  .nav li.active{background:var(--panel2);color:#fff;border-left-color:var(--accent)}
+  .nav .ic{width:18px;text-align:center}
+  /* Main */
+  .main{flex:1;padding:24px 30px;overflow-y:auto;max-height:100vh}
+  .page{display:none}
+  .page.active{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .crumb{color:var(--muted);font-size:13px;margin-bottom:6px}
+  .crumb a{color:var(--accent);cursor:pointer;text-decoration:none}
+  h1{font-size:22px;margin-bottom:4px;color:#fff}
+  .sub{color:var(--muted);margin-bottom:20px}
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+  /* Cards */
+  .kpi{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .kpi .lbl{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .kpi .val{font-size:26px;font-weight:700;color:#fff}
+  .kpi .src{font-size:11px;color:var(--muted);margin-top:6px}
+  .kpi.red .val{color:var(--red)} .kpi.orange .val{color:var(--orange)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:22px}
+  .panel h3{font-size:15px;margin-bottom:14px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+  .panel h3 .tag{font-size:11px;color:var(--muted);font-weight:400}
+  /* Table */
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;color:var(--muted);font-size:12px;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line);font-size:13px}
+  tr:last-child td{border-bottom:none}
+  tr.clk{cursor:pointer} tr.clk:hover{background:var(--panel2)}
+  .link{color:var(--accent);cursor:pointer;font-weight:600}
+  /* bits */
+  .bar{height:7px;background:var(--panel2);border-radius:5px;overflow:hidden;min-width:90px}
+  .bar i{display:block;height:100%;border-radius:5px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+  .av{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-left:-6px;border:2px solid var(--panel)}
+  .av:first-child{margin-left:0}
+  .g-green{background:var(--green)} .g-yellow{background:var(--yellow)} .g-red{background:var(--red)} .g-orange{background:var(--orange)} .g-accent{background:var(--accent)}
+  .t-green{color:var(--green)} .t-red{color:var(--red)} .t-yellow{color:var(--yellow)} .t-orange{color:var(--orange)}
+  .p-green{background:rgba(62,207,142,.15);color:var(--green)}
+  .p-yellow{background:rgba(245,196,81,.15);color:var(--yellow)}
+  .p-red{background:rgba(255,107,107,.15);color:var(--red)}
+  .p-gray{background:var(--panel2);color:var(--muted)}
+  /* Gantt */
+  .gantt{position:relative}
+  .gline{display:flex;align-items:center;margin-bottom:10px}
+  .gname{width:150px;font-size:12px;color:var(--muted);flex-shrink:0}
+  .gtrack{flex:1;height:22px;background:var(--panel2);border-radius:6px;position:relative}
+  .gbar{position:absolute;height:100%;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:11px;color:#06240f;font-weight:600;white-space:nowrap;overflow:hidden}
+  .gmonths{display:flex;margin-left:150px;margin-bottom:8px}
+  .gmonths span{flex:1;font-size:11px;color:var(--muted);text-align:center}
+  /* hbar chart */
+  .hb{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .hb .nm{width:110px;font-size:13px}
+  .hb .tr{flex:1;height:18px;background:var(--panel2);border-radius:5px;overflow:hidden}
+  .hb .tr i{display:block;height:100%}
+  .hb .pc{width:48px;text-align:right;font-size:12px;font-weight:600}
+  .two{display:flex;gap:16px;flex-wrap:wrap}
+  .two > *{flex:1;min-width:300px}
+  /* High Risk Alert */
+  .alert{background:rgba(255,107,107,.1);border:1px solid var(--red);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+  .alert .ahd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .alert .ahd .ic{font-size:20px}
+  .alert .ahd .ti{font-size:15px;font-weight:700;color:var(--red)}
+  .alert .ahd .cnt{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px}
+  .arow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid rgba(255,107,107,.2);flex-wrap:wrap}
+  .arow .lv{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .arow .nm{font-weight:600;min-width:150px}
+  .arow .meta{color:var(--muted);font-size:12px;flex:1;min-width:160px}
+  .arow .late{font-weight:700}
+  .nudge{background:var(--orange);color:#1a1200;border:none;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .nudge:hover{filter:brightness(1.1)}
+  .nudge:disabled{background:var(--panel2);color:var(--muted);cursor:default;filter:none}
+  /* Planned vs Unplanned */
+  .stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel2);flex:1}
+  .stk i{display:block;height:100%}
+  .stkrow{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:13px}
+  .stkrow .nm{width:90px;flex-shrink:0}
+  .stkrow .pc{width:150px;text-align:right;color:var(--muted);font-size:12px;flex-shrink:0}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+  /* Nav groups + search + fold */
+  .nav li.grp{cursor:default;font-size:11px;letter-spacing:.3px;color:var(--muted);padding:14px 20px 6px;border-left:0}
+  .nav li.grp:hover{background:none;color:var(--muted)}
+  .nav li small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .nav li.active small{color:#c5cbe0}
+  .srch{position:relative;padding:0 14px 8px}
+  .srch input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px 12px;font-size:13px}
+  .srch input:focus{outline:2px solid var(--accent)}
+  .qres{position:absolute;left:14px;right:14px;top:44px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;z-index:40;display:none;overflow:hidden}
+  .qres div{padding:9px 12px;cursor:pointer;font-size:13px}
+  .qres div:hover,.qres div:focus{background:var(--line);outline:none}
+  .qres small{color:var(--muted);margin-left:6px}
+  details.fold>summary{cursor:pointer;font-size:15px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary::before{content:"▸";color:var(--accent);transition:.2s}
+  details.fold[open]>summary::before{transform:rotate(90deg)}
+  details.fold[open]>summary{margin-bottom:12px}
+  /* AI Summary */
+  .ai{background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+  .ai .ahd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .ai .ti{font-size:15px;font-weight:700;color:var(--accent)}
+  .ai .upd{margin-left:auto;font-size:11px;color:var(--muted)}
+  .ai p{margin:0 0 10px;line-height:1.6}
+  .ai ol{margin:0;padding-left:20px;line-height:1.7}
+  .ai li b{font-weight:700}
+  /* Toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#06240f;padding:14px 20px;border-radius:10px;font-weight:600;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);transition:.3s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav class="side">
+  <div class="brand">👻 Project <span>Dashboard</span></div>
+  <div class="srch">
+    <input id="q" type="search" placeholder="🔍 ค้นหาโปรเจ็คหรือชื่อคน" autocomplete="off" aria-label="ค้นหาโปรเจ็คหรือชื่อคน">
+    <div id="qres" class="qres"></div>
+  </div>
+  <ul class="nav">
+    <li class="grp">ภาพรวม · สำหรับ PM / PO / Dev Lead</li>
+    <li class="active" data-go="ov-all"><span class="ic">📊</span><span>Overview รวม<small>ทุกโปรเจ็ค + AI Summary</small></span></li>
+    <li data-go="ov-proj"><span class="ic">📁</span><span>รายโปรเจ็ค<small>ดูทีละโปรเจ็ค</small></span></li>
+    <li data-go="ov-month"><span class="ic">📅</span><span>รายเดือน<small>งานครบกำหนด + งานแทรก</small></span></li>
+    <li data-go="ov-res"><span class="ic">👥</span><span>Resource<small>ภาระงานของทีม</small></span></li>
+    <li class="grp">งานส่วนตัว · สำหรับ Dev / QA</li>
+    <li data-go="my-work"><span class="ic">✅</span><span>งานของฉัน<small>ควรทำอะไรก่อน</small></span></li>
+  </ul>
+</nav>
+
+<main class="main">
+
+<!-- ========== 1. OVERVIEW รวม ========== -->
+<section class="page active" id="ov-all">
+  <h1>Overview รวมทุกโปรเจ็ค</h1>
+  <p class="sub">ภาพรวมทั้งหมด ณ วันนี้ · 3 พ.ย. 2026</p>
+
+  <div class="ai">
+    <div class="ahd">
+      <span class="ic">🤖</span>
+      <span class="ti">AI Summary · สรุปเพื่อช่วยตัดสินใจ</span>
+      <span class="upd">อัปเดตล่าสุด 3 พ.ย. 09:15 · ข้อมูลสดช้า ~15 นาที</span>
+    </div>
+    <p>ภาพรวม <b>เสี่ยง</b>: 2 จาก 5 โปรเจ็คล่าช้า (Data Pipeline เลยกำหนด, Payment Gateway เสี่ยง) และ task เลยกำหนด 12 ตัว ส่วนอีก 3 โปรเจ็คยังไปตามแผน</p>
+    <ol>
+      <li><b>เหตุหลัก:</b> สมชาย (115%) และมานี (105%) รับงานเกินกำลัง และงานแทรกเดือนนี้ 10 ตัว (29%) กิน capacity ของ 2 คนนี้มากสุด</li>
+      <li><b>ควรตัดสินใจสัปดาห์นี้:</b> ย้าย 3-4 task จากสมชายไปวิชัยหรือปิติ (ว่าง 40-50%) เพื่อกัน Payment Gateway ไม่ล่าช้าเพิ่ม</li>
+      <li><b>ควรตัดสินใจสัปดาห์นี้:</b> ปลด Blocker ของ Data Pipeline (Data Quality Check) หรือเลื่อน deadline 29 ต.ค. อย่างเป็นทางการ</li>
+      <li><b>ที่ต้องจับตา:</b> Mobile App v2 ส่ง 15 พ.ย. ยังตามแผน แต่ Login API เสี่ยงเลย 5 วัน</li>
+    </ol>
+  </div>
+
+  <div class="row">
+    <div class="kpi"><div class="lbl">โปรเจ็คทั้งหมด</div><div class="val">5</div><div class="src">Instagantt</div></div>
+    <div class="kpi"><div class="lbl">Task ทั้งหมด</div><div class="val">140 / 210</div><div class="src">Jira · เสร็จ 67%</div></div>
+    <div class="kpi red" id="kpiLate" style="cursor:pointer" title="คลิกเพื่อดู High Risk Alert"><div class="lbl">Task เลยกำหนด</div><div class="val">12</div><div class="src">Jira · คลิกดูรายการ ↓</div></div>
+    <div class="kpi orange"><div class="lbl">Resource ที่เต็ม</div><div class="val">2</div><div class="src">Instagantt · ≥100%</div></div>
+  </div>
+
+  <div class="alert" id="allAlert">
+    <div class="ahd">
+      <span class="ic">🚨</span>
+      <span class="ti">High Risk Alert · task เสี่ยงล่าช้า</span>
+      <span class="cnt">3</span>
+    </div>
+    <div class="arow">
+      <span class="lv g-red"></span>
+      <span class="nm">Refund Flow</span>
+      <span class="meta">Payment Gateway · ผู้รับผิดชอบ: สมหญิง · <span class="t-red late">เลยกำหนด 8 วัน</span></span>
+      <button class="nudge" data-nudge="สมหญิง" data-key="Refund Flow">🔔 สะกิด</button>
+    </div>
+    <div class="arow">
+      <span class="lv g-red"></span>
+      <span class="nm">Data Pipeline – ETL</span>
+      <span class="meta">Data Pipeline · ผู้รับผิดชอบ: มานี · <span class="t-red late">เลยกำหนด 11 วัน</span></span>
+      <button class="nudge" data-nudge="มานี" data-key="Data Pipeline – ETL">🔔 สะกิด</button>
+    </div>
+    <div class="arow">
+      <span class="lv g-orange"></span>
+      <span class="nm">Login API</span>
+      <span class="meta">Mobile App v2 · ผู้รับผิดชอบ: สมชาย · <span class="t-orange late">เสี่ยงเลย 5 วัน</span></span>
+      <button class="nudge" data-nudge="สมชาย" data-key="Login API">🔔 สะกิด</button>
+    </div>
+  </div>
+
+  <details class="panel fold">
+    <summary>โปรเจ็คทั้งหมด <span class="tag">คลิกเพื่อขยาย · คลิกชื่อโปรเจ็คเพื่อดูรายละเอียด</span></summary>
+    <table>
+      <thead><tr><th>โปรเจ็ค</th><th>ความคืบหน้า</th><th>Task</th><th>Due ใกล้สุด</th><th>สถานะ</th><th>ทีม</th></tr></thead>
+      <tbody id="allRows"></tbody>
+    </table>
+  </details>
+
+  <details class="panel fold">
+    <summary>Timeline ทุกโปรเจ็ค <span class="tag">Instagantt · เห็นการทับซ้อน · คลิกเพื่อขยาย</span></summary>
+    <div class="gmonths"><span>ต.ค.</span><span>พ.ย.</span><span>ธ.ค.</span><span>ม.ค.</span></div>
+    <div class="gantt">
+      <div class="gline"><div class="gname">Mobile App v2</div><div class="gtrack"><div class="gbar g-green" style="left:5%;width:55%">ส่ง 15 พ.ย.</div></div></div>
+      <div class="gline"><div class="gname">Payment Gateway</div><div class="gtrack"><div class="gbar g-yellow" style="left:0%;width:40%">ส่ง 1 พ.ย.</div></div></div>
+      <div class="gline"><div class="gname">Admin Portal</div><div class="gtrack"><div class="gbar g-green" style="left:30%;width:45%">ส่ง 28 พ.ย.</div></div></div>
+      <div class="gline"><div class="gname">Data Pipeline</div><div class="gtrack"><div class="gbar g-red" style="left:0%;width:25%">เลย 29 ต.ค.</div></div></div>
+      <div class="gline"><div class="gname">Marketing Site</div><div class="gtrack"><div class="gbar g-green" style="left:45%;width:50%">ส่ง 10 ธ.ค.</div></div></div>
+    </div>
+  </details>
+</section>
+
+<!-- ========== 2. OVERVIEW รายโปรเจ็ค ========== -->
+<section class="page" id="ov-proj">
+  <h1>Overview รายโปรเจ็ค</h1>
+  <p class="sub">เลือกโปรเจ็คที่ต้องการดู</p>
+  <div class="toolbar">
+    <select id="projSel"><option>Mobile App v2</option><option>Payment Gateway</option><option>Admin Portal</option><option>Data Pipeline</option><option>Marketing Site</option></select>
+  </div>
+
+  <div id="projAlert"></div>
+  <div id="projView"></div>
+</section>
+
+<!-- ========== 3. OVERVIEW รายเดือน ========== -->
+<section class="page" id="ov-month">
+  <h1>Overview รายเดือน</h1>
+  <p class="sub">ดูว่าเดือนนี้มีอะไรต้องส่ง</p>
+  <div class="toolbar">
+    <select><option>พฤศจิกายน 2026</option><option>ธันวาคม 2026</option><option>ตุลาคม 2026</option></select>
+  </div>
+
+  <div class="row">
+    <div class="kpi"><div class="lbl">Task due เดือนนี้</div><div class="val">34</div></div>
+    <div class="kpi"><div class="lbl">เสร็จแล้ว</div><div class="val t-green">19</div></div>
+    <div class="kpi red"><div class="lbl">เลยกำหนด</div><div class="val">5</div></div>
+    <div class="kpi orange"><div class="lbl">งานแทรกเดือนนี้</div><div class="val">10 <span style="font-size:14px">(29%)</span></div><div class="src">Bug / Issue / Ad-hoc</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>Planned vs งานแทรก รายเดือน <span class="tag">Jira · ดูแนวโน้ม</span></h3>
+    <div class="legend"><span><b class="g-accent"></b>Planned</span><span><b class="g-orange"></b>งานแทรก</span></div>
+    <div class="stkrow"><div class="nm">ตุลาคม</div><div class="stk"><i class="g-accent" style="width:92%"></i><i class="g-orange" style="width:8%"></i></div><div class="pc">37 + 3 แทรก (8%)</div></div>
+    <div class="stkrow"><div class="nm">พฤศจิกายน</div><div class="stk"><i class="g-accent" style="width:71%"></i><i class="g-orange" style="width:29%"></i></div><div class="pc">24 + 10 แทรก (29%)</div></div>
+    <div class="stkrow"><div class="nm">ธันวาคม</div><div class="stk"><i class="g-accent" style="width:100%"></i></div><div class="pc">18 + 0 แทรก</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>งานแทรกเข้า Dev แต่ละคน เดือนนี้ <span class="tag">ผลกระทบต่อ plan</span></h3>
+    <table>
+      <thead><tr><th>Dev</th><th>Bug</th><th>Issue</th><th>Ad-hoc</th><th>วันที่เสียไป</th><th>Task ใน plan ที่เลื่อน</th><th>โปรเจ็คที่กระทบ</th></tr></thead>
+      <tr><td>สมชาย</td><td>2</td><td>1</td><td>1</td><td class="t-red">6 วัน</td><td class="t-red">Login API เลื่อน 5 วัน</td><td>Mobile App v2</td></tr>
+      <tr><td>สมหญิง</td><td>1</td><td>1</td><td>1</td><td class="t-red">5 วัน</td><td class="t-red">Refund Flow เลื่อน 8 วัน</td><td>Payment Gateway</td></tr>
+      <tr><td>มานี</td><td>1</td><td>0</td><td>1</td><td class="t-yellow">3 วัน</td><td class="t-yellow">ETL เลื่อน 4 วัน</td><td>Data Pipeline</td></tr>
+      <tr><td>วิชัย</td><td>0</td><td>1</td><td>0</td><td>1 วัน</td><td>–</td><td>Admin Portal</td></tr>
+      <tr><td>ปิติ</td><td>0</td><td>0</td><td>0</td><td>0 วัน</td><td>–</td><td>–</td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Resource load เดือนนี้ <span class="tag">ใครมี task due กี่ตัว</span></h3>
+    <div class="hb"><div class="nm">สมชาย</div><div class="tr"><i class="g-red" style="width:90%"></i></div><div class="pc">12</div></div>
+    <div class="hb"><div class="nm">สมหญิง</div><div class="tr"><i class="g-yellow" style="width:60%"></i></div><div class="pc">8</div></div>
+    <div class="hb"><div class="nm">วิชัย</div><div class="tr"><i class="g-green" style="width:45%"></i></div><div class="pc">6</div></div>
+    <div class="hb"><div class="nm">มานี</div><div class="tr"><i class="g-green" style="width:40%"></i></div><div class="pc">5</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>Task ที่ due เดือนนี้ <span class="tag">Jira</span></h3>
+    <table>
+      <thead><tr><th>Task</th><th>โปรเจ็ค</th><th>คนทำ</th><th>Due</th><th>สถานะ</th></tr></thead>
+      <tr><td>Login API</td><td>Mobile App v2</td><td>สมชาย</td><td class="t-red">4 พ.ย.</td><td><span class="pill p-yellow">In Progress</span></td></tr>
+      <tr><td>Refund Flow</td><td>Payment Gateway</td><td>สมหญิง</td><td class="t-red">1 พ.ย.</td><td><span class="pill p-red">Overdue</span></td></tr>
+      <tr><td>Push Notification</td><td>Mobile App v2</td><td>สมหญิง</td><td>7 พ.ย.</td><td><span class="pill p-gray">To Do</span></td></tr>
+      <tr><td>User Roles</td><td>Admin Portal</td><td>มานี</td><td>12 พ.ย.</td><td><span class="pill p-green">Done</span></td></tr>
+      <tr><td>Report Export</td><td>Admin Portal</td><td>วิชัย</td><td>18 พ.ย.</td><td><span class="pill p-yellow">In Progress</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ========== 4. OVERVIEW RESOURCE ========== -->
+<section class="page" id="ov-res">
+  <h1>Overview Resource</h1>
+  <p class="sub">คนเพียงพอไหม · ใครเต็ม</p>
+
+  <div class="panel">
+    <h3>ทีมทั้งหมด <span class="tag">คลิกชื่อเพื่อดูรายละเอียด</span></h3>
+    <table>
+      <thead><tr><th>ชื่อ</th><th>โปรเจ็ค</th><th>Allocation</th><th>Task</th><th>เลยกำหนด</th><th>สถานะ</th></tr></thead>
+      <tr class="clk" data-go="dt-res"><td><span class="link">สมชาย</span></td><td>Mobile, Payment</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i class="g-red" style="width:100%"></i></div><span class="t-red">115%</span></div></td>
+        <td>18/22</td><td class="t-red">4</td><td><span class="dot g-red"></span>เต็ม</td></tr>
+      <tr class="clk" data-go="dt-res"><td><span class="link">สมหญิง</span></td><td>Payment, Mobile</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i class="g-yellow" style="width:95%"></i></div><span class="t-yellow">95%</span></div></td>
+        <td>14/20</td><td class="t-red">2</td><td><span class="dot g-yellow"></span>ปกติ</td></tr>
+      <tr class="clk" data-go="dt-res"><td><span class="link">วิชัย</span></td><td>Mobile, Admin</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i class="g-green" style="width:60%"></i></div><span class="t-green">60%</span></div></td>
+        <td>13/18</td><td>0</td><td><span class="dot g-green"></span>ว่าง</td></tr>
+      <tr class="clk" data-go="dt-res"><td><span class="link">มานี</span></td><td>Admin, Data</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i class="g-red" style="width:100%"></i></div><span class="t-red">105%</span></div></td>
+        <td>16/19</td><td class="t-red">3</td><td><span class="dot g-red"></span>เต็ม</td></tr>
+      <tr class="clk" data-go="dt-res"><td><span class="link">ปิติ</span></td><td>Data Pipeline</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i class="g-green" style="width:50%"></i></div><span class="t-green">50%</span></div></td>
+        <td>8/15</td><td>0</td><td><span class="dot g-green"></span>ว่าง</td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3>Planned vs งานแทรก ต่อ Dev <span class="tag">เดือนนี้ · ใครโดนแทรกมากสุด</span></h3>
+    <div class="legend"><span><b class="g-accent"></b>Planned</span><span><b class="g-orange"></b>งานแทรก</span></div>
+    <div class="stkrow"><div class="nm">สมชาย</div><div class="stk"><i class="g-accent" style="width:78%"></i><i class="g-orange" style="width:22%"></i></div><div class="pc t-red">14 + 4 แทรก (22%)</div></div>
+    <div class="stkrow"><div class="nm">สมหญิง</div><div class="stk"><i class="g-accent" style="width:79%"></i><i class="g-orange" style="width:21%"></i></div><div class="pc t-red">11 + 3 แทรก (21%)</div></div>
+    <div class="stkrow"><div class="nm">มานี</div><div class="stk"><i class="g-accent" style="width:88%"></i><i class="g-orange" style="width:12%"></i></div><div class="pc t-yellow">14 + 2 แทรก (12%)</div></div>
+    <div class="stkrow"><div class="nm">วิชัย</div><div class="stk"><i class="g-accent" style="width:92%"></i><i class="g-orange" style="width:8%"></i></div><div class="pc">12 + 1 แทรก (8%)</div></div>
+    <div class="stkrow"><div class="nm">ปิติ</div><div class="stk"><i class="g-accent" style="width:100%"></i></div><div class="pc">8 + 0 แทรก</div></div>
+  </div>
+
+</section>
+
+<!-- ========== 5. DETAIL โปรเจ็ค ========== -->
+<section class="page" id="dt-proj">
+  <div class="crumb"><a data-go="ov-all">Overview รวม</a> › Detail โปรเจ็ค</div>
+  <div id="pdView"></div>
+</section>
+
+<!-- ========== 7. งานของฉัน (Dev / QA) ========== -->
+<section class="page" id="my-work">
+  <h1>งานของฉัน</h1>
+  <p class="sub">สำหรับ Dev และ QA · เรียงตามความเร่งด่วน เพื่อจัด priority ไม่ให้โปรเจ็คเสี่ยง</p>
+  <div class="toolbar"><select id="meSel"></select></div>
+  <div id="meView"></div>
+</section>
+
+<!-- ========== 6. DETAIL RESOURCE ========== -->
+<section class="page" id="dt-res">
+  <div class="crumb"><a data-go="ov-res">Overview Resource</a> › Detail Resource</div>
+  <div class="toolbar"><select id="devSel"></select></div>
+  <div id="devView"></div>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function go(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    var el=document.getElementById(id); if(el) el.classList.add('active');
+    document.querySelectorAll('.nav li').forEach(n=>n.classList.toggle('active', n.dataset.go===id));
+    document.querySelector('.main').scrollTop=0;
+  }
+  document.addEventListener('click',function(e){var el=e.target.closest('[data-go]'); if(el) go(el.dataset.go)});
+
+  // ปุ่มสะกิด: เด้งข้อความ "ส่งเมลแล้ว" (ตอนนี้เป็น mockup ยังไม่ส่งเมลจริง)
+  var toast=document.getElementById('toast'), toastTimer;
+  document.getElementById('kpiLate').addEventListener('click',function(){
+    document.getElementById('allAlert').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  var sent={};
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.nudge'); if(!btn||btn.disabled) return;
+    var who=btn.dataset.nudge;
+    var key=btn.dataset.key||who; sent[key]=true;
+    document.querySelectorAll('.nudge').forEach(function(b){if((b.dataset.key||b.dataset.nudge)===key){b.disabled=true;b.textContent='✓ ส่งแล้ว'}});
+    toast.textContent='📧 ส่งเมลเตือนไปหา '+who+' แล้ว';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2600);
+  });
+
+
+  // ===== Detail Resource: ข้อมูลตัวอย่างต่อ Dev =====
+  // task: [ชื่อ, ประเภท, due, สถานะ, ความเสี่ยง]  ความเสี่ยง: ''=ปกติ late=เลยกำหนด blocked=ติดปัญหา soon=ใกล้ครบแต่ยังไม่เริ่ม
+  var devs={
+    'สมชาย':{role:'Backend Developer',alloc:115,projects:[
+      {p:'Mobile App v2',a:65,s:'green',n:'On Track',tasks:[['Login API','Planned','4 พ.ย.','In Progress','late'],['Token Refresh','Planned','11 พ.ย.','To Do','soon'],['Crash บน iOS 17','Bug','6 พ.ย.','In Progress',''],['Onboarding Flow','Planned','25 ต.ค.','Done','']]},
+      {p:'Payment Gateway',a:50,s:'yellow',n:'At Risk',tasks:[['Webhook Retry','Ad-hoc','8 พ.ย.','Blocked','blocked'],['Payment Log','Planned','20 พ.ย.','To Do','']]}],
+      months:[['พ.ย.',12],['ธ.ค.',7],['ม.ค.',3]],late:4,total:'18 / 22'},
+    'สมหญิง':{role:'Full-stack Developer',alloc:95,projects:[
+      {p:'Payment Gateway',a:60,s:'yellow',n:'At Risk',tasks:[['Refund Flow','Planned','1 พ.ย.','In Progress','late'],['Receipt Email','Issue','10 พ.ย.','To Do','soon']]},
+      {p:'Mobile App v2',a:35,s:'green',n:'On Track',tasks:[['Push Notification','Planned','7 พ.ย.','To Do','soon']]}],
+      months:[['พ.ย.',8],['ธ.ค.',6],['ม.ค.',2]],late:2,total:'14 / 20'},
+    'วิชัย':{role:'Frontend Developer',alloc:60,projects:[
+      {p:'Mobile App v2',a:35,s:'green',n:'On Track',tasks:[['Profile Screen','Planned','9 พ.ย.','In Progress',''],['Dark Mode','Planned','20 ต.ค.','Done','']]},
+      {p:'Admin Portal',a:25,s:'green',n:'On Track',tasks:[['Report Export','Planned','18 พ.ย.','In Progress',''],['แก้ตาราง export','Issue','12 พ.ย.','To Do','']]}],
+      months:[['พ.ย.',6],['ธ.ค.',4],['ม.ค.',2]],late:0,total:'13 / 18'},
+    'มานี':{role:'Data Engineer',alloc:105,projects:[
+      {p:'Data Pipeline',a:70,s:'red',n:'Overdue',tasks:[['Data Pipeline – ETL','Planned','29 ต.ค.','In Progress','late'],['Data Quality Check','Bug','5 พ.ย.','Blocked','blocked']]},
+      {p:'Admin Portal',a:35,s:'green',n:'On Track',tasks:[['User Roles','Planned','12 พ.ย.','Done','']]}],
+      months:[['พ.ย.',9],['ธ.ค.',6],['ม.ค.',3]],late:3,total:'16 / 19'},
+    'ปิติ':{role:'Data Analyst',alloc:50,projects:[
+      {p:'Data Pipeline',a:50,s:'red',n:'Overdue',tasks:[['Dashboard Query','Planned','15 พ.ย.','In Progress',''],['Cleanup Script','Planned','25 พ.ย.','To Do','']]}],
+      months:[['พ.ย.',4],['ธ.ค.',3],['ม.ค.',1]],late:0,total:'8 / 15'}
+  };
+  var rk={late:['p-red','เสี่ยงไม่ทัน · เลยกำหนด'],blocked:['p-red','ติดปัญหา · Blocked'],soon:['p-yellow','ใกล้ครบ แต่ยังไม่เริ่ม']};
+  var tp={Planned:'p-gray','Bug':'p-red','Issue':'p-yellow','Ad-hoc':'p-yellow'};
+  function renderDev(name){
+    var d=devs[name]; if(!d) return;
+    document.getElementById('devSel').value=name;
+    var cls=d.alloc>100?'g-red':d.alloc>=90?'g-yellow':'g-green';
+    var tc=d.alloc>100?'t-red':d.alloc>=90?'t-yellow':'t-green';
+    var all=[]; d.projects.forEach(function(p){p.tasks.forEach(function(t){all.push({p:p.p,t:t})})});
+    var unpl=all.filter(function(x){return x.t[1]!=='Planned'}).length;
+    // สัญญาณเสี่ยง
+    var warns=[];
+    all.forEach(function(x){
+      if(x.t[4]==='late') warns.push(['red','🔴','"'+x.t[0]+'" ('+x.p+') เลยกำหนด '+x.t[2]+' · เสี่ยงไม่ทัน']);
+      if(x.t[4]==='blocked') warns.push(['red','⛔','"'+x.t[0]+'" ('+x.p+') ติดปัญหา (Blocked) · ต้องมีคนช่วยปลด']);
+      if(x.t[4]==='soon') warns.push(['yellow','🟡','"'+x.t[0]+'" ('+x.p+') ครบ '+x.t[2]+' แต่ยังไม่เริ่ม']);
+    });
+    if(d.alloc>100) warns.push(['red','📈','Overload: allocation '+d.alloc+'% เกินกำลัง ('+d.projects.length+' โปรเจ็คพร้อมกัน)']);
+    else if(d.alloc>=90) warns.push(['yellow','📈','เริ่มแววโอเวอร์โหลด: allocation '+d.alloc+'% ถ้ามีงานแทรกเพิ่มจะเกิน']);
+    if(unpl>=2) warns.push(['yellow','⚡','มีงานแทรก/Bug/Issue '+unpl+' ตัว กินเวลางานใน plan']);
+    var verdict=warns.some(function(w){return w[0]==='red'})?['g-red','เสี่ยงสูง']:warns.length?['g-yellow','ต้องจับตา']:['g-green','ปกติ'];
+    var h='<h1>'+name+'</h1><p class="sub">'+d.role+' · Allocation รวม '+d.alloc+'% · <span class="dot '+verdict[0]+'"></span>'+verdict[1]+'</p>';
+    h+='<div class="row">'+
+      '<div class="kpi '+(d.alloc>100?'red':d.alloc>=90?'orange':'')+'"><div class="lbl">Allocation รวม</div><div class="val">'+d.alloc+'%</div></div>'+
+      '<div class="kpi"><div class="lbl">โปรเจ็คที่ถือ</div><div class="val">'+d.projects.length+'</div></div>'+
+      '<div class="kpi"><div class="lbl">Task (เสร็จ / ทั้งหมด)</div><div class="val">'+d.total+'</div></div>'+
+      '<div class="kpi '+(d.late?'red':'')+'"><div class="lbl">เลยกำหนด</div><div class="val">'+d.late+'</div></div></div>';
+    // ความเสี่ยง
+    h+='<div class="panel"><h3>ความเสี่ยงของ '+name+' <span class="tag">เสร็จไม่ทัน · ติดปัญหา · โอเวอร์โหลด</span></h3>';
+    h+=warns.length?warns.map(function(w){return '<div class="arow" style="border-top:1px solid var(--panel2)"><span>'+w[1]+'</span><span class="nm" style="min-width:0;font-weight:500">'+w[2]+'</span></div>'}).join(''):'<div class="t-green">✅ ไม่พบสัญญาณเสี่ยง</div>';
+    h+='</div>';
+    // โปรเจ็ค + task
+    h+='<div class="panel"><h3>โปรเจ็คที่ถือและ task ในแต่ละโปรเจ็ค <span class="tag">Jira + Instagantt</span></h3>';
+    d.projects.forEach(function(p){
+      h+='<div style="display:flex;align-items:center;gap:10px;margin:14px 0 6px"><span class="link" data-go="dt-proj" style="font-weight:700">'+p.p+'</span>'+
+        '<span class="tag">Allocation '+p.a+'%</span><span><span class="dot g-'+p.s+'"></span>'+p.n+'</span></div>';
+      h+='<table><thead><tr><th>Task</th><th>ประเภท</th><th>Due</th><th>สถานะ</th><th>ความเสี่ยง</th></tr></thead>';
+      p.tasks.forEach(function(t){
+        var r=rk[t[4]];
+        h+='<tr><td>'+t[0]+'</td><td><span class="pill '+tp[t[1]]+'">'+t[1]+'</span></td><td class="'+(t[4]==='late'?'t-red':'')+'">'+t[2]+'</td><td>'+t[3]+'</td><td>'+(r?'<span class="pill '+r[0]+'">'+r[1]+'</span>':'<span class="t-green">ปกติ</span>')+'</td></tr>';
+      });
+      h+='</table>';
+    });
+    h+='</div>';
+    document.getElementById('devView').innerHTML=h;
+    document.querySelectorAll('#devView [data-go]').forEach(function(e){e.addEventListener('click',function(){go(this.dataset.go)})});
+  }
+  var devSel=document.getElementById('devSel');
+  Object.keys(devs).forEach(function(n){var o=document.createElement('option');o.textContent=n;devSel.appendChild(o)});
+  devSel.addEventListener('change',function(){renderDev(this.value)});
+  // คลิกชื่อ Dev ที่ไหนก็ตามแล้วไปหน้านี้: เลือกคนให้ตรง
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-go="dt-res"]'); if(!el) return;
+    var row=el.closest('tr'); var nm=((row&&row.cells[0])||el).textContent.trim();
+    if(devs[nm]) renderDev(nm);
+  },true);
+  renderDev('สมชาย');
+
+  // ===== งานของฉัน (Dev / QA) =====
+  var TODAY=[11,3]; // 3 พ.ย. (เดือน, วัน) ใช้เดือน ต.ค.=10 พ.ย.=11
+  var MON={'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12};
+  function dueNum(s){var p=s.split(' ');return [MON[p[1]],parseInt(p[0],10)]}
+  function daysLeft(s){var d=dueNum(s);var a=new Date(2026,d[0]-1,d[1]),b=new Date(2026,TODAY[0]-1,TODAY[1]);return Math.round((a-b)/864e5)}
+  // QA ตัวอย่าง: [ชื่อ, ประเภท, due, สถานะ, ความเสี่ยง, โปรเจ็ค]
+  var qaTasks={'นิดา (QA)':{role:'QA Engineer',tasks:[
+    ['ทดสอบ Login API','Planned','6 พ.ย.','รอ Dev ส่งมอบ','soon','Mobile App v2'],
+    ['Regression Payment','Planned','12 พ.ย.','To Do','','Payment Gateway'],
+    ['ยืนยันแก้ Crash iOS 17','Bug','7 พ.ย.','รอทดสอบ','soon','Mobile App v2'],
+    ['ทดสอบ Report Export','Planned','20 พ.ย.','To Do','','Admin Portal']]}};
+  function mineTasks(name){
+    if(qaTasks[name]) return qaTasks[name].tasks;
+    var out=[]; devs[name].projects.forEach(function(p){p.tasks.forEach(function(t){ if(t[3]!=='Done') out.push([t[0],t[1],t[2],t[3],t[4],p.p]) })});
+    return out;
+  }
+  var meSel=document.getElementById('meSel');
+  Object.keys(devs).concat(Object.keys(qaTasks)).forEach(function(n){var o=document.createElement('option');o.textContent=n;meSel.appendChild(o)});
+  function rank(t){ // เลขน้อย = ทำก่อน: ติดปัญหา/เลยกำหนด > bug > ใกล้ครบ > ที่เหลือ
+    var dl=daysLeft(t[2]); var r=dl;
+    if(t[4]==='late') r-=100; if(t[4]==='blocked') r-=50; if(t[1]==='Bug') r-=5; if(t[4]==='soon') r-=2;
+    return r;
+  }
+  function renderMine(name){
+    meSel.value=name;
+    var list=mineTasks(name).slice().sort(function(a,b){return rank(a)-rank(b)});
+    var role=qaTasks[name]?qaTasks[name].role:devs[name].role;
+    var blocked=list.filter(function(t){return t[4]==='blocked'});
+    var week=list.filter(function(t){var d=daysLeft(t[2]);return d>=0&&d<=7});
+    var late=list.filter(function(t){return daysLeft(t[2])<0});
+    var h='<div class="row">'+
+      '<div class="kpi"><div class="lbl">งานที่เหลือ</div><div class="val">'+list.length+'</div><div class="src">'+role+'</div></div>'+
+      '<div class="kpi orange"><div class="lbl">ครบกำหนดใน 7 วัน</div><div class="val">'+week.length+'</div></div>'+
+      '<div class="kpi '+(late.length?'red':'')+'"><div class="lbl">เลยกำหนด</div><div class="val">'+late.length+'</div></div>'+
+      '<div class="kpi '+(blocked.length?'red':'')+'"><div class="lbl">ติดปัญหา</div><div class="val">'+blocked.length+'</div></div></div>';
+    // ทำอะไรก่อน
+    h+='<div class="panel"><h3>🎯 ควรทำก่อน 3 อันดับแรก <span class="tag">เรียงจากเร่งด่วน + ความเสี่ยงต่อโปรเจ็ค</span></h3>';
+    list.slice(0,3).forEach(function(t,i){
+      var dl=daysLeft(t[2]);
+      var why=t[4]==='late'?'เลยกำหนดแล้ว '+Math.abs(dl)+' วัน':t[4]==='blocked'?'ติดปัญหา ต้องขอความช่วยเหลือ':t[1]==='Bug'?'เป็น Bug':'ครบกำหนดอีก '+dl+' วัน';
+      h+='<div class="arow" style="border-top:1px solid var(--panel2)"><span class="cnt" style="background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:700">'+(i+1)+'</span>'+
+        '<span class="nm">'+t[0]+'</span><span class="meta">'+t[5]+' · Due '+t[2]+' · <b>'+why+'</b></span></div>';
+    });
+    h+='</div>';
+    // ตารางเต็ม
+    h+='<div class="panel"><h3>งานทั้งหมดที่ได้รับมอบหมาย <span class="tag">Jira · เรียงตามความเร่งด่วน</span></h3><table><thead><tr><th>Task</th><th>โปรเจ็ค</th><th>ประเภท</th><th>Due</th><th>เหลือ</th><th>สถานะ</th><th>ความเสี่ยง</th></tr></thead>';
+    list.forEach(function(t){
+      var dl=daysLeft(t[2]), r=rk[t[4]];
+      h+='<tr><td>'+t[0]+'</td><td>'+t[5]+'</td><td><span class="pill '+tp[t[1]]+'">'+t[1]+'</span></td><td class="'+(dl<0?'t-red':'')+'">'+t[2]+'</td>'+
+        '<td class="'+(dl<0?'t-red':dl<=3?'t-yellow':'')+'">'+(dl<0?'เลย '+Math.abs(dl)+' วัน':dl+' วัน')+'</td><td>'+t[3]+'</td>'+
+        '<td>'+(r?'<span class="pill '+r[0]+'">'+r[1]+'</span>':'<span class="t-green">ปกติ</span>')+'</td></tr>';
+    });
+    h+='</table></div>';
+    // กำหนดการถัดไป 14 วัน
+    h+='<div class="panel"><h3>📅 กำหนดการ 14 วันข้างหน้า</h3>';
+    var up=list.filter(function(t){var d=daysLeft(t[2]);return d>=0&&d<=14}).sort(function(a,b){return daysLeft(a[2])-daysLeft(b[2])});
+    h+=up.length?up.map(function(t){var d=daysLeft(t[2]);return '<div class="hb"><div class="nm" style="width:80px">'+t[2]+'</div><div class="tr"><i class="'+(d<=3?'g-red':d<=7?'g-yellow':'g-green')+'" style="width:'+Math.max(8,100-d*7)+'%"></i></div><div class="pc" style="width:auto;min-width:200px;text-align:left">'+t[0]+'</div></div>'}).join(''):'<div class="t-green">ไม่มีงานครบกำหนดใน 14 วัน</div>';
+    h+='</div>';
+    // QA queue
+    if(qaTasks[name]){
+      h+='<div class="panel"><h3>🧪 คิวทดสอบ <span class="tag">รอ Dev ส่งมอบ · Bug รอยืนยัน</span></h3>';
+      h+='<table><thead><tr><th>รายการ</th><th>โปรเจ็ค</th><th>สถานะ</th></tr></thead>';
+      list.filter(function(t){return /รอ/.test(t[3])}).forEach(function(t){h+='<tr><td>'+t[0]+'</td><td>'+t[5]+'</td><td>'+t[3]+'</td></tr>'});
+      h+='</table></div>';
+    }
+    document.getElementById('meView').innerHTML=h;
+  }
+  meSel.addEventListener('change',function(){renderMine(this.value)});
+  renderMine('สมชาย');
+
+  // ===== ข้อมูลโปรเจ็คชุดเดียว: ใช้ทั้งหน้ารวม / รายโปรเจ็ค / Detail =====
+  // task และคนในโปรเจ็ค ดึงจากข้อมูล Dev (devs) ส่วนตัวเลขสรุปอยู่ที่นี่
+  var PROJ={
+    'Mobile App v2':{st:'green',lb:'On Track',pct:82,done:45,total:55,todo:4,prog:6,due:'15 พ.ย.',late:false,start:'1 ต.ค. 2026',end:'15 พ.ย. 2026',av:['AA','BB','CC'],extra:[],
+      ph:[['Design',0,22,'g-green','เสร็จ'],['Dev – Auth',18,30,'g-yellow','กำลังทำ'],['Dev – UI',30,28,'g-yellow','กำลังทำ'],['QA',55,18,'g-accent',''],['◆ Launch',70,4,'g-accent','◆']],
+      hist:[['Onboarding Flow','→ Done','t-green','2 พ.ย.'],['Login API','→ In Progress','t-yellow','1 พ.ย.'],['Dark Mode','→ Done','t-green','31 ต.ค.']]},
+    'Payment Gateway':{st:'yellow',lb:'At Risk',pct:54,done:22,total:41,todo:9,prog:10,due:'1 พ.ย.',late:true,start:'15 ก.ย. 2026',end:'1 พ.ย. 2026 (เลยกำหนด)',av:['DD','BB'],extra:[],
+      ph:[['Design',0,20,'g-green','เสร็จ'],['Dev – Payment',15,35,'g-yellow','ล่าช้า'],['QA',45,18,'g-accent',''],['◆ Launch',60,4,'g-accent','◆']],
+      hist:[['Webhook Retry','→ Blocked','t-red','2 พ.ย.'],['Refund Flow','→ In Progress','t-yellow','1 พ.ย.']]},
+    'Admin Portal':{st:'green',lb:'On Track',pct:91,done:38,total:42,todo:1,prog:3,due:'28 พ.ย.',late:false,start:'10 ต.ค. 2026',end:'28 พ.ย. 2026',av:['EE','AA'],extra:[],
+      ph:[['Design',20,15,'g-green','เสร็จ'],['Dev – Portal',30,35,'g-green','กำลังทำ'],['QA',60,15,'g-accent',''],['◆ Launch',72,4,'g-accent','◆']],
+      hist:[['User Roles','→ Done','t-green','2 พ.ย.']]},
+    'Data Pipeline':{st:'red',lb:'Overdue',pct:31,done:14,total:45,todo:20,prog:11,due:'29 ต.ค.',late:true,start:'15 ก.ย. 2026',end:'29 ต.ค. 2026 (เลยกำหนด)',av:['CC','DD'],extra:[],
+      ph:[['Design',0,12,'g-green','เสร็จ'],['Dev – ETL',8,30,'g-red','เลยกำหนด'],['QA',40,15,'g-accent',''],['◆ Launch',55,4,'g-accent','◆']],
+      hist:[['Data Quality Check','→ Blocked','t-red','2 พ.ย.'],['Data Pipeline – ETL','→ In Progress','t-yellow','30 ต.ค.']]},
+    'Marketing Site':{st:'green',lb:'On Track',pct:78,done:21,total:27,todo:2,prog:4,due:'10 ธ.ค.',late:false,start:'1 พ.ย. 2026',end:'10 ธ.ค. 2026',av:['EE'],
+      extra:[['Landing Page','Planned','5 ธ.ค.','In Progress','','ทีมการตลาด'],['SEO Setup','Planned','10 ธ.ค.','To Do','','ทีมการตลาด']],
+      ph:[['Content',40,25,'g-green','กำลังทำ'],['Landing Page',50,30,'g-green','กำลังทำ'],['◆ Launch',90,4,'g-accent','◆']],
+      hist:[['Landing Page','→ In Progress','t-yellow','1 พ.ย.']]}
+  };
+  var PNAMES=Object.keys(PROJ);
+  var noteMap={'Login API':'เสี่ยงเลย 5 วัน','Refund Flow':'เลยกำหนด 8 วัน','Data Pipeline – ETL':'เลยกำหนด 11 วัน','Webhook Retry':'ติดปัญหา (Blocked)','Data Quality Check':'ติดปัญหา (Blocked)'};
+  var stCls={'In Progress':'p-yellow','To Do':'p-gray','Done':'p-green','Blocked':'p-red'};
+  function projTasks(name){
+    var out=[];
+    Object.keys(devs).forEach(function(d){devs[d].projects.forEach(function(p){ if(p.p===name) p.tasks.forEach(function(t){out.push({n:t[0],ty:t[1],due:t[2],st:t[3],risk:t[4],own:d})}) })});
+    PROJ[name].extra.forEach(function(t){out.push({n:t[0],ty:t[1],due:t[2],st:t[3],risk:t[4],own:t[5]})});
+    out.sort(function(a,b){var x=dueNum(a.due),y=dueNum(b.due);return x[0]-y[0]||x[1]-y[1]});
+    return out;
+  }
+  function projPeople(name){
+    var out=[]; Object.keys(devs).forEach(function(d){devs[d].projects.forEach(function(p){ if(p.p===name) out.push({n:d,role:devs[d].role,a:p.a,c:p.tasks.length}) })}); return out;
+  }
+  function priOf(t){return t.st==='Done'?'Low':(t.risk==='late'||t.risk==='blocked'||t.ty==='Bug')?'High':'Medium'}
+  function stTxt(s){return s==='green'?'t-green':s==='yellow'?'t-yellow':'t-red'}
+  function alertHTML(name){
+    var list=projTasks(name).filter(function(t){return t.risk==='late'||t.risk==='blocked'});
+    if(!list.length) return '<div class="alert" style="border-color:var(--green);background:rgba(62,207,142,.08)"><div class="ahd"><span class="ic">✅</span><span class="ti" style="color:var(--green)">ไม่มี task เสี่ยงล่าช้าในโปรเจ็คนี้</span></div></div>';
+    return '<div class="alert"><div class="ahd"><span class="ic">🚨</span><span class="ti">High Risk Alert · task เสี่ยงล่าช้า</span><span class="cnt">'+list.length+'</span></div>'+
+      list.map(function(t){
+        var note=noteMap[t.n]||(t.risk==='blocked'?'ติดปัญหา':'เลยกำหนด'), c=/^เสี่ยง/.test(note)?'orange':'red', done=sent[t.n];
+        return '<div class="arow"><span class="lv g-'+c+'"></span><span class="nm">'+t.n+'</span>'+
+          '<span class="meta">ผู้รับผิดชอบ: '+t.own+' · <span class="t-'+c+' late">'+note+'</span></span>'+
+          '<button class="nudge" data-nudge="'+t.own+'" data-key="'+t.n+'"'+(done?' disabled>✓ ส่งแล้ว':'>🔔 สะกิด')+'</button></div>';
+      }).join('')+'</div>';
+  }
+  function renderAllRows(){
+    document.getElementById('allRows').innerHTML=PNAMES.map(function(n){
+      var P=PROJ[n];
+      return '<tr><td><span class="link" data-go="dt-proj">'+n+'</span></td>'+
+        '<td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><i class="g-'+P.st+'" style="width:'+P.pct+'%"></i></div>'+P.pct+'%</div></td>'+
+        '<td>'+P.done+'/'+P.total+'</td><td class="'+(P.late?'t-red':'')+'">'+P.due+'</td>'+
+        '<td><span class="dot g-'+P.st+'"></span>'+P.lb+'</td><td>'+P.av.map(function(a){return '<span class="av">'+a+'</span>'}).join('')+'</td></tr>';
+    }).join('');
+  }
+  // หน้ารายโปรเจ็ค = สรุปสั้น เพื่อตัดสินใจ
+  function renderProj(name){
+    var P=PROJ[name]; document.getElementById('projSel').value=name;
+    document.getElementById('projAlert').innerHTML=alertHTML(name);
+    var ppl=projPeople(name), next=projTasks(name).filter(function(t){return t.st!=='Done'}).slice(0,5);
+    function hb(l,n,c){return '<div class="hb"><div class="nm">'+l+'</div><div class="tr"><i class="'+c+'" style="width:'+Math.round(n/P.total*100)+'%"></i></div><div class="pc">'+n+'</div></div>'}
+    var h='<div class="row">'+
+      '<div class="kpi"><div class="lbl">สถานะ</div><div class="val '+stTxt(P.st)+'" style="font-size:20px">'+P.lb+'</div></div>'+
+      '<div class="kpi"><div class="lbl">ความคืบหน้า</div><div class="val">'+P.pct+'%</div></div>'+
+      '<div class="kpi"><div class="lbl">Task</div><div class="val">'+P.done+' / '+P.total+'</div></div>'+
+      '<div class="kpi '+(P.late?'red':'')+'"><div class="lbl">Due ใกล้สุด</div><div class="val" style="font-size:20px">'+P.due+'</div></div></div>';
+    h+='<div class="two"><div class="panel"><h3>สรุป Task <span class="tag">Jira</span></h3>'+hb('To Do',P.todo,'g-accent')+hb('In Progress',P.prog,'g-yellow')+hb('Done',P.done,'g-green')+'</div>'+
+      '<div class="panel"><h3>Resource ในโปรเจ็ค <span class="tag">Instagantt + Jira</span></h3>'+
+      (ppl.length?'<table>'+ppl.map(function(p){return '<tr><td><span class="link" data-go="dt-res">'+p.n+'</span></td><td>'+p.a+'%</td><td>'+p.c+' task</td></tr>'}).join('')+'</table>':'<div class="t-muted">ไม่มี Dev ในรายการ</div>')+'</div></div>';
+    h+='<div class="panel"><h3>Task ที่จะถึงกำหนด <span class="tag">Jira · '+next.length+' อันดับแรก</span></h3><table><thead><tr><th>Task</th><th>คนทำ</th><th>Due</th><th>สถานะ</th></tr></thead>'+
+      next.map(function(t){return '<tr><td>'+t.n+'</td><td>'+t.own+'</td><td class="'+(t.risk==='late'?'t-red':'')+'">'+t.due+'</td><td><span class="pill '+stCls[t.st]+'">'+t.st+'</span></td></tr>'}).join('')+'</table></div>';
+    h+='<div style="margin-top:4px"><span class="link" data-go="dt-proj" data-proj="'+name+'">ดู task ทั้งหมดและ Timeline เต็มของโปรเจ็คนี้ →</span></div>';
+    document.getElementById('projView').innerHTML=h;
+  }
+  // หน้า Detail = รายละเอียดเต็ม เพื่อเจาะลึกและค้นหา
+  function renderDetail(name){
+    var P=PROJ[name], tasks=projTasks(name), ppl=projPeople(name);
+    var h='<h1>'+name+'</h1><p class="sub"><span class="dot g-'+P.st+'"></span>'+P.lb+' · '+P.start+' – '+P.end+' · '+P.pct+'%</p>'+alertHTML(name);
+    h+='<div class="panel"><h3>Task ทั้งหมด <span class="tag">Jira · ทุกฟิลด์ · แสดง '+tasks.length+' จาก '+P.total+' (ตัวอย่าง)</span></h3><table><thead><tr><th>Task</th><th>ประเภท</th><th>สถานะ</th><th>คนทำ</th><th>Due</th><th>Priority</th><th>ความเสี่ยง</th></tr></thead>'+
+      tasks.map(function(t){
+        var pr=priOf(t), r=rk[t.risk];
+        return '<tr><td>'+t.n+'</td><td><span class="pill '+tp[t.ty]+'">'+t.ty+'</span></td><td><span class="pill '+stCls[t.st]+'">'+t.st+'</span></td><td>'+t.own+'</td>'+
+          '<td class="'+(t.risk==='late'?'t-red':'')+'">'+t.due+'</td><td class="'+(pr==='High'?'t-red':'')+'">'+pr+'</td>'+
+          '<td>'+(r?'<span class="pill '+r[0]+'">'+r[1]+'</span>':'<span class="t-green">ปกติ</span>')+'</td></tr>';
+      }).join('')+'</table></div>';
+    h+='<div class="panel"><h3>Timeline เต็ม <span class="tag">Instagantt · ทุก phase + milestone</span></h3><div class="gmonths"><span>ต.ค.</span><span>พ.ย.</span><span>ธ.ค.</span></div><div class="gantt">'+
+      P.ph.map(function(x){return '<div class="gline"><div class="gname">'+x[0]+'</div><div class="gtrack"><div class="gbar '+x[3]+'" style="left:'+x[1]+'%;width:'+x[2]+'%">'+x[4]+'</div></div></div>'}).join('')+'</div></div>';
+    h+='<div class="two"><div class="panel"><h3>Resource <span class="tag">Instagantt + Jira</span></h3>'+
+      (ppl.length?'<table><thead><tr><th>ชื่อ</th><th>บทบาท</th><th>Alloc</th><th>Task</th></tr></thead>'+ppl.map(function(p){return '<tr><td><span class="link" data-go="dt-res">'+p.n+'</span></td><td>'+p.role+'</td><td>'+p.a+'%</td><td>'+p.c+'</td></tr>'}).join('')+'</table>':'<div class="t-muted">ไม่มี Dev ในรายการ</div>')+'</div>'+
+      '<div class="panel"><h3>ประวัติล่าสุด <span class="tag">Jira</span></h3><table>'+P.hist.map(function(x){return '<tr><td>'+x[0]+'</td><td class="'+x[2]+'">'+x[1]+'</td><td class="t-muted">'+x[3]+'</td></tr>'}).join('')+'</table></div></div>';
+    document.getElementById('pdView').innerHTML=h;
+  }
+  function renderAlert(){renderProj(document.getElementById('projSel').value)}
+  document.getElementById('projSel').addEventListener('change',function(){renderProj(this.value)});
+  // กดชื่อโปรเจ็คที่ไหนก็ตาม แล้วไปหน้า Detail: เลือกโปรเจ็คให้ตรง
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('[data-go="dt-proj"]'); if(!el) return;
+    var nm=el.dataset.proj||el.textContent.trim(); if(PROJ[nm]) renderDetail(nm);
+  },true);
+  function renderAllProj(){renderAllRows();renderProj('Mobile App v2');renderDetail('Mobile App v2')}
+  renderAllProj();
+
+  // ===== ช่องค้นหา: โปรเจ็คและชื่อคน =====
+  var q=document.getElementById('q'), qres=document.getElementById('qres');
+  var projNames=['Mobile App v2','Payment Gateway','Admin Portal','Data Pipeline','Marketing Site'];
+  function hideQ(){qres.style.display='none';qres.innerHTML=''}
+  q.addEventListener('input',function(){
+    var v=this.value.trim().toLowerCase(); if(!v){hideQ();return}
+    var hits=[];
+    projNames.forEach(function(n){if(n.toLowerCase().indexOf(v)>-1) hits.push(['โปรเจ็ค',n])});
+    Object.keys(devs).concat(Object.keys(qaTasks)).forEach(function(n){if(n.toLowerCase().indexOf(v)>-1) hits.push(['คน',n])});
+    qres.innerHTML=hits.length?hits.map(function(h){return '<div tabindex="0" data-kind="'+h[0]+'" data-name="'+h[1]+'">'+h[1]+'<small>'+h[0]+'</small></div>'}).join(''):'<div style="color:var(--muted)">ไม่พบ</div>';
+    qres.style.display='block';
+  });
+  function pick(el){
+    var k=el.dataset.kind, n=el.dataset.name; if(!k) return;
+    if(k==='โปรเจ็ค'){ document.getElementById('projSel').value=n; renderAlert(); go('ov-proj'); }
+    else if(devs[n]){ renderDev(n); go('dt-res'); }
+    else { renderMine(n); go('my-work'); }
+    q.value=''; hideQ();
+  }
+  qres.addEventListener('click',function(e){pick(e.target.closest('[data-name]')||{dataset:{}})});
+  qres.addEventListener('keydown',function(e){if(e.key==='Enter') pick(e.target.closest('[data-name]')||{dataset:{}})});
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var f=qres.querySelector('[data-name]'); if(f) pick(f)}
+    if(e.key==='Escape'){q.value='';hideQ()}
+  });
+</script>
+</body>
+</html>

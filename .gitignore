@@ -1,0 +1,11 @@
+# ห้ามเอาความลับและข้อมูลจริงขึ้น Git
+.clasp.json
+.env
+*.token
+*.key
+secrets/
+data/
+*.csv
+node_modules/
+.DS_Store
+Thumbs.db
